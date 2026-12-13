@@ -30,7 +30,7 @@ def clean_reddit_text(text):
     return text.strip()
 
 
-print("\n=== REDDIT STORY VIDEO GENERATOR ===\n")
+print("\n REDDIT STORY VIDEO GENERATOR \n")
 
 title = input("Enter the story title: ").strip()
 
