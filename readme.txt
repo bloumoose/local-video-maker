@@ -68,8 +68,8 @@ The virtual environment has been named venv, not .venv.
     writes the fixture.
 -   make_style_guide.py: analyses example stories and creates a style
     guide.
--   story_style_guide.txt: writing-style guidance used by the generator.
--   storys/: example stories; folder name is intentionally storys.
+-   story_generation/story_style_guide.txt: writing-style guidance used by the generator.
+-   story_generation/examples/stories/: example stories.
 -   paste_story.py: accepts a pasted story, writes the fixture and runs
     the fake pipeline.
 -   run_fake.py: runs the video pipeline using a local fixture instead
@@ -90,9 +90,9 @@ Do not assume every path still exists. Inspect the current repository.
 4.  STORY GENERATION REQUIREMENTS
 
 Previous intended behaviour for gen_story.py: - Generate stories locally
-through Ollama’s HTTP API. - Use story_style_guide.txt as writing
+through Ollama’s HTTP API. - Use story_generation/story_style_guide.txt as writing
 guidance. - Do not append full example stories to the generation
-prompt. - Use storys/ as style inspiration only, not plots to copy. -
+prompt. - Use story_generation/examples/stories/ as style inspiration only, not plots to copy. -
 Avoid copying characters, relationships, settings, events, event
 sequences, twists or endings. - Invent genuinely different premises, not
 just different names or objects. - Keep a mixture of funny and serious
@@ -189,22 +189,24 @@ DO NOT WIPE THE CURRENT SYSTEM UNTIL THE BACKUP HAS BEEN VERIFIED.
 
 Run on the existing system:
 
-cd /home/blou/RedditVideoMakerBot source venv/bin/activate mkdir -p
-reinstall-backup
+cd /home/blou/RedditVideoMakerBot
+source venv/bin/activate
 
-python –version > reinstall-backup/python-version.txt python -m pip
-freeze > reinstall-backup/requirements-lock.txt pacman -Qqe >
-reinstall-backup/arch-packages.txt ollama list >
-reinstall-backup/ollama-models.txt git status >
-reinstall-backup/git-status.txt
+mkdir -p /home/blou/local-video-maker-clean/docs/reinstall-backup
+
+python --version > /home/blou/local-video-maker-clean/docs/reinstall-backup/python-version.txt
+python -m pip freeze > /home/blou/local-video-maker-clean/docs/reinstall-backup/requirements-lock.txt
+pacman -Qqe > /home/blou/local-video-maker-clean/docs/reinstall-backup/arch-packages.txt
+ollama list > /home/blou/local-video-maker-clean/docs/reinstall-backup/ollama-models.txt
+git status --short --branch > /home/blou/local-video-maker-clean/docs/reinstall-backup/git-status.txt
 
 deactivate
 
-Copy the entire reinstall-backup directory to an external drive or
+Copy the entire docs/reinstall-backup directory to an external drive or
 another safe location. Do not rely only on GitHub.
 
 Also back up: - Source code and project changes. - config.toml, after
-checking it for secrets. - story_style_guide.txt and storys/. -
+checking it for secrets. - story_generation/story_style_guide.txt and story_generation/examples/stories/. -
 tests/fixtures/fake_thread.json. - songs/, if the music can legally be
 backed up and redistributed. - assets/kokoro/ model and voice files. -
 Any local assets not downloaded automatically. - Custom configuration
@@ -238,55 +240,67 @@ Do not blindly overwrite an existing .gitignore. The example does not
 ignore all MP3 files because songs/ may contain project music. Decide
 based on licensing and size.
 
-After creating a private GitHub repository, and after checking the
+When the clean clone is ready for its first commit, and after checking the
 staged files:
 
-cd /home/blou/RedditVideoMakerBot git init git add . git status
+cd ~/local-video-maker-clean
+git status --short --branch
+git remote -v
 
-Inspect the staged file list carefully. Then:
+Stage only the reviewed project files when ready, using their explicit paths:
 
-git commit -m “Initial project backup” git branch -M main git remote add
-origin YOUR_PRIVATE_GITHUB_REPOSITORY_URL git push -u origin main
+git add path/to/reviewed-file
+git status
 
-Replace the placeholder with the URL supplied by GitHub. If Git is
-already configured, inspect its current remote and history before
-running git init or adding a remote.
+Inspect the staged file list carefully before committing. Only after
+the staged files have been reviewed and approved:
+
+git commit -m "Initial project backup"
+git push
+
+The repository already has an origin remote because it was cloned
+from GitHub. Check git remote -v before changing any remote settings.
 
 10. REINSTALL ARCH LINUX
 
-After reinstalling Arch, update and install the main packages:
+After reinstalling Arch, update the system and install the main
+packages:
 
-sudo pacman -Syu sudo pacman -S –needed git python python-pip ffmpeg
-ollama yt-dlp base-devel
+sudo pacman -Syu
+sudo pacman -S --needed git uv ffmpeg ollama yt-dlp base-devel
 
-Previously suggested AMD graphics packages:
+The AMD graphics packages previously tested were:
 
-sudo pacman -S –needed mesa vulkan-radeon libva-mesa-driver mesa-vdpau
+sudo pacman -S --needed mesa vulkan-radeon libva-mesa-driver mesa-vdpau
 
-These lists are a starting point, not a guaranteed minimal or fully
-audited dependency list. Check current Arch documentation and actual
-project imports if a package is missing.
+These are optional starting points. The working video pipeline uses
+CPU-based FFmpeg encoding with libx264. Do not assume AMD hardware
+encoding works on the RX 580.
 
 Clone the private repository:
 
-git clone YOUR_PRIVATE_GITHUB_REPOSITORY_URL cd RedditVideoMakerBot
+cd ~
+git clone YOUR_PRIVATE_GITHUB_REPOSITORY_URL local-video-maker-clean
+cd ~/local-video-maker-clean
 
-Restore reinstall-backup from the external backup if it was not
-committed.
+Restore docs/reinstall-backup/ from your external backup if necessary.
 
-Create and activate a fresh Python environment:
+Create a Python 3.10.22 environment using uv:
 
-python -m venv venv source venv/bin/activate python -m pip install
-–upgrade pip python -m pip install -r
-reinstall-backup/requirements-lock.txt
+uv python install 3.10.22
+uv venv --python 3.10.22 venv
+uv pip install --python venv/bin/python -r requirements.txt
 
-If package installation fails because Arch, Python or package versions
-have changed, diagnose the error. Do not randomly install packages or
-change Python versions.
+Verify the environment:
+
+uv pip check --python venv/bin/python
+
+If installation fails because Arch, Python or package versions have
+changed, diagnose the error before changing versions or dependencies.
 
 Enable Ollama:
 
-sudo systemctl enable –now ollama
+sudo systemctl enable --now ollama
 
 Pull the previous model if still wanted:
 
@@ -297,15 +311,31 @@ installed models:
 
 ollama list
 
-Restore Kokoro model and voice files, music, style guide, fixtures and
-other assets kept outside Git.
+Restore the Kokoro model and voice files into assets/kokoro/.
+These model files are excluded from Git because of their size.
+
+Music files in songs/ are excluded from Git until their
+redistribution rights have been confirmed. Keep local copies backed
+up separately if you want to retain them after cloning the repository.
+
+Background videos are downloaded automatically by yt-dlp when a
+selected background video is missing. The Minecraft background uses
+the configured bbswitzer source. It is not stored in Git. The video
+is downloaded into assets/backgrounds/video/ when needed.
+
+If a download fails, check the YouTube URL in
+utils/background_videos.json and the installed yt-dlp version.
 
 Test:
 
-source venv/bin/activate python gen_story.py python run_fake.py
+python gen_story.py "A strange neighbour"
 
-Installing dependencies does not prove the full pipeline works. Generate
-a test story, render a test video, and inspect the result.
+Render the test video:
+
+python run_fake.py
+
+Installing dependencies does not prove the full pipeline works.
+Generate a test story, render a test video, and inspect the result.
 
 11. LOCAL LLM PROJECT INSTRUCTIONS
 
@@ -325,7 +355,9 @@ one troubleshooting step at a time. - Provide complete terminal-ready
 commands. - For Python changes, provide complete file-writing commands
 in this format:
 
-cat > filename.py <<‘PY’ [complete Python file] PY
+cat > filename.py <<'PY'
+[complete Python file]
+PY
 
 -   Never provide isolated Python snippets that require me to manually
     find and edit lines.
@@ -351,7 +383,7 @@ assume that the project is in its original state.
 I want you to act as a careful coding assistant: - Understand the
 existing code before modifying it. - Preserve features that already
 work. - Give me complete, copy-and-paste-ready terminal commands. - For
-Python changes, provide complete cat > filename.py <<‘PY’ commands. -
+Python changes, provide complete cat > filename.py <<'PY' commands. -
 Work through problems one step at a time. - Use local Ollama models
 rather than paid cloud AI APIs. - Explain any new dependencies and why
 they are needed.
@@ -378,25 +410,36 @@ avoid overwriting user data.
 
 14. FINAL CHECKLIST
 
-Before reinstalling: [ ] Save reinstall-backup/requirements-lock.txt. [
-] Save reinstall-backup/python-version.txt. [ ] Save
-reinstall-backup/arch-packages.txt. [ ] Save
-reinstall-backup/ollama-models.txt. [ ] Copy reinstall-backup to an
-external drive. [ ] Back up all source code and project changes. [ ]
-Back up story_style_guide.txt and storys/. [ ] Back up Kokoro model and
-voice files. [ ] Back up licensed music and other required assets. [ ]
-Check config.toml and tracked files for secrets. [ ] Check Git staged
-files before committing. [ ] Verify the private GitHub repository
-contains the code. [ ] Verify the independent external backup can be
-read.
+Before reinstalling:
 
-After reinstalling: [ ] Install Arch system packages. [ ] Clone the
-private repository. [ ] Restore the backup folder and local assets. [ ]
-Create the Python virtual environment. [ ] Install Python requirements.
-[ ] Start Ollama and install the selected model. [ ] Restore Kokoro
-model and voice files. [ ] Restore music and background assets. [ ] Run
-gen_story.py. [ ] Run run_fake.py. [ ] Inspect the generated video and
-audio.
+[ ] Save docs/reinstall-backup/requirements-lock.txt.
+[ ] Save docs/reinstall-backup/python-version.txt.
+[ ] Save docs/reinstall-backup/arch-packages.txt.
+[ ] Save docs/reinstall-backup/ollama-models.txt.
+[ ] Copy docs/reinstall-backup/ to an external drive.
+[ ] Back up all source code and project changes.
+[ ] Back up story_generation/story_style_guide.txt.
+[ ] Back up story_generation/examples/stories/.
+[ ] Back up Kokoro model and voice files.
+[ ] Back up licensed music and other required assets.
+[ ] Check config.toml and tracked files for secrets.
+[ ] Check Git staged files before committing.
+[ ] Verify the private GitHub repository contains the code.
+[ ] Verify the independent external backup can be read.
+
+After reinstalling:
+
+[ ] Install Arch system packages.
+[ ] Clone the private repository.
+[ ] Restore the backup folder and local assets.
+[ ] Create the Python virtual environment.
+[ ] Install Python requirements.
+[ ] Start Ollama and install the selected model.
+[ ] Restore Kokoro model and voice files.
+[ ] Restore music and background assets.
+[ ] Run gen_story.py.
+[ ] Run run_fake.py.
+[ ] Inspect the generated video and audio.
 
 END OF PROJECT HANDOVER
 ⋮⋮

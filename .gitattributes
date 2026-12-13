@@ -1,0 +1,2 @@
+* text=auto eol=lf
+assets/backgrounds/video/*.mp4 filter=lfs diff=lfs merge=lfs -text

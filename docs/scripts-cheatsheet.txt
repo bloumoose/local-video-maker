@@ -1,0 +1,15 @@
+Script	            Command	                    What it does
+
+
+gen_story.py	    python gen_story.py		    Generates a new AI story using Ollama
+
+run_fake.py     	python run_fake.py	        Creates a video using the current test story
+
+paste_story.py	    python paste_story.py	    Lets you paste your own Reddit story and creates a video
+
+TTS/Kokoro.py	    Not normally run directly	Handles text-to-speech for your videos
+
+python gen_story.py && python run_fake.py
+
+cd /home/blou/RedditVideoMakerBot && source venv/bin/activate && python paste_story.py
+cd /home/blou/RedditVideoMakerBot && source venv/bin/activate && python gen_story.py && python run_fake.py

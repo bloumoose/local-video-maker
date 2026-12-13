@@ -1,0 +1,48 @@
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   TTS/engine_wrapper.py
+	modified:   utils/.config.template.toml
+	modified:   video_creation/background.py
+	modified:   video_creation/final_video.py
+	modified:   video_creation/voices.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.directory
+	TTS/Kokoro.py
+	TTS/engine_wrapper.py.before_no_title_card
+	TTS/engine_wrapper.py.before_remove_spoken_title
+	assets/kokoro/
+	config.toml.bak
+	config.toml.bak2
+	config.toml.before_kokoro
+	config.toml.before_kokoro_config_fix
+	config.toml.before_voice_change
+	gen_story.py
+	make_style_guide.py
+	paste_story.py
+	reinstall-backup/
+	run_fake.py
+	scipts.txt
+	songs/
+	story_style_guide.txt
+	storys/
+	tests/
+	use_lamp_story_once.py
+	utils/.config.template.toml.before_kokoro_config_fix
+	video_creation/background.py.backup
+	video_creation/background.py.backup2
+	video_creation/final_video.py.backup
+	video_creation/final_video.py.backup2
+	video_creation/final_video.py.before_caption_fix
+	video_creation/final_video.py.before_no_title_card
+	video_creation/final_video.py.before_word_captions
+	video_creation/final_video.py.before_word_captions_v2
+	video_creation/final_video.py.before_word_captions_v3
+	video_creation/voices.py.before_kokoro
+
+no changes added to commit (use "git add" and/or "git commit -a")
