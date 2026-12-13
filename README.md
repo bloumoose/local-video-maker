@@ -1,154 +1,64 @@
-# Local Video Maker
+# free automatic ai short maker
 
-A local-first AI video generator that turns stories into short-form videos using locally hosted AI models.
+## what it does
 
-The project generates a story, converts it into spoken narration, creates captions and combines everything with background footage to produce a finished video.
+this is a linux tool which uses ollama (llm), faster-whisper(captions), kokoro(tts) and ffmpeg)(video rendering) to create 1 - 2 minute long videos to post on places like instagram and tiktok. it does this by making ollama generate a script based on a randomly selected topic, this script is then put through kokoro which creates the narration, that narration is then put through faster-whisper which creates captions, music is then added on top of this and then finally ffmpeg puts it all together and adds a background.
 
-## Features
+## requirements
 
-- **Local story generation:** Uses Ollama to generate stories without requiring paid OpenAI API calls.
-- **Text-to-speech:** Uses Kokoro ONNX for narration.
-- **Automatic captions:** Uses Faster-Whisper to generate captions from the narration.
-- **Video rendering:** Uses FFmpeg and MoviePy to combine narration, captions and background footage.
-- **Background footage:** Downloads background videos when needed.
-- **CLI workflow:** Designed to run from the terminal without the graphical interface.
+i have not tested this on anything other than my computer which uses arch linux
 
-## Requirements
+it needs:
 
-The project is designed for Linux, particularly Arch Linux.
+python 3.10.22
+uv
+ollama
+ffmpeg
+git
 
-Main requirements:
+i also recomend at least 8gb of vram
 
-- Python 3.10.22
-- Git
-- uv
-- FFmpeg
-- Ollama
-- yt-dlp
+## installation
 
-The project also uses Python dependencies listed in `requirements.txt`.
+#### 1.) clone the repo
 
-## Installation
-
-### 1. Install system dependencies
-
-On Arch Linux:
-
-```bash
-sudo pacman -Syu
-sudo pacman -S --needed git uv ffmpeg ollama yt-dlp base-devel
-```
-
-### 2. Download the repository
-
-Clone the repository:
-
-```bash
-git clone https://github.com/bloumoose/local-video-maker.git
+> git clone https://github.com/bloumoose/local-video-maker.git
 cd local-video-maker
-```
 
-### 3. Install Python dependencies
+#### 2.) run the installer
 
-Run the installer:
+> ./install.sh
 
-```bash
-chmod +x install.sh
-./install.sh
-```
+#### 3.) enable ollama and download the model
 
-Activate the virtual environment:
+> sudo systemctl enable --now ollama
+> ollama pull llama3.2
 
-```bash
-source venv/bin/activate
-```
+#### 4.) add kokoro files
 
-### 4. Set up Ollama
+the kokoro files arent added in this repo because they are big files so add them to
 
-Enable and start Ollama:
+> assets/kokoro/ 
 
-```bash
-sudo systemctl enable --now ollama
-```
+#### 5.) activate venv
 
-Download the story-generation model:
+> source venv/bin/activate
 
-```bash
-ollama pull llama3.2
-```
+## usage
 
-Check that the model is installed:
+#### generating a story from a prompt
 
-```bash
-ollama list
-```
+> python gen_story.py "a wierd neighbour"
 
-The project uses Ollama locally for story generation.
+#### testing if everything works
 
-### 5. Restore Kokoro model files
+> python run_fake.py
 
-The Kokoro model and voice-weight files are not included in the Git repository because of their size.
+#### pasting in a story youve written or found
 
-Restore the required files into:
+> paste_story.py
 
-```text
-assets/kokoro/
-```
+## extra
 
-## Running the project
+i have a life so if there is any issues i probably wont fix them for weeks
 
-### Generate a story
-
-With the virtual environment activated:
-
-```bash
-python gen_story.py "A strange neighbour"
-```
-
-Replace the example prompt with your own story idea.
-
-### Test the video pipeline
-
-Run:
-
-```bash
-python run_fake.py
-```
-
-This uses the example Reddit thread stored in:
-
-```text
-tests/fixtures/fake_thread.json
-```
-
-It allows the video pipeline to be tested without fetching a real Reddit post.
-
-## Hardware and performance
-
-The project has been tested on an AMD Radeon RX 580 8GB system.
-
-Video encoding currently uses FFmpeg's `libx264` CPU encoder because previous AMD hardware-encoding attempts were unreliable.
-
-Performance will depend on the computer and the models being used.
-
-## Large files and excluded assets
-
-The following are excluded from Git:
-
-- Kokoro model weights.
-- Kokoro voice weights.
-- Downloaded background videos.
-- Local MP3 files in `songs/`.
-- Local test recordings.
-
-These files may need to be restored separately when setting up the project on another computer.
-
-## Development
-
-Project-specific setup information, troubleshooting notes and development rules are documented in:
-
-```text
-PROJECT_CONTEXT.md
-```
-
-The project is intended to remain local-first. Paid API dependencies should not be introduced without explicit approval.
