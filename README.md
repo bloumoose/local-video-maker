@@ -20,10 +20,10 @@ i also recomend at least 8gb of vram
 
 ## installation
 
-#### 1.) clone the repo
+#### 1.) clone the repo and cd into it
 
 > git clone https://github.com/bloumoose/local-video-maker.git
-cd local-video-maker
+> cd local-video-maker
 
 #### 2.) run the installer
 
