@@ -11,9 +11,13 @@ i have not tested this on anything other than my computer which uses arch linux
 it needs:
 
 python 3.10.22
+
 uv
+
 ollama
+
 ffmpeg
+
 git
 
 i also recomend at least 8gb of vram
