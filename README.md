@@ -123,32 +123,6 @@ tests/fixtures/fake_thread.json
 
 It allows the video pipeline to be tested without fetching a real Reddit post.
 
-## Project structure
-
-```text
-local-video-maker/
-├── assets/
-│   └── kokoro/
-├── docs/
-├── fonts/
-├── reddit/
-├── story_generation/
-│   └── examples/
-│       └── stories/
-├── tests/
-│   └── fixtures/
-├── tools/
-├── TTS/
-├── utils/
-├── video_creation/
-├── gen_story.py
-├── main.py
-├── run_fake.py
-├── install.sh
-├── requirements.txt
-└── PROJECT_CONTEXT.md
-```
-
 ## Hardware and performance
 
 The project has been tested on an AMD Radeon RX 580 8GB system.
