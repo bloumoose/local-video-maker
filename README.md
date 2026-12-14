@@ -1,4 +1,4 @@
-# free automatic ai short maker
+# free automatic local ai short maker
 
 ## what it does
 
